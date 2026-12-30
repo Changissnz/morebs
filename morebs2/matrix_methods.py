@@ -1000,6 +1000,10 @@ def vector_ratio(bound,point):
     assert point_in_bounds(bound,point), "point not in bounds"
     return (point - bound[:,0]) / (bound[:,1] - bound[:,0])
 
+def point_to_ratio_in_range(b,point):
+    assert is_valid_range(b,True,True) or is_valid_range(b,False,True) 
+    return vector_ratio(np.array([b]),np.array([point]))[0]  
+
 '''
 '''
 def vector_ratio_improper(parentBounds,bounds,point):
