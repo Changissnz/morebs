@@ -8,6 +8,7 @@ from .variance_works import *
 from .measures import zero_div,zero_div_,circle_degree_to_point 
 from collections import OrderedDict
 from types import FunctionType,MethodType
+from copy import deepcopy
 
 def modulo_in_range(i,r): 
     assert r[0] < r[1], "invalid range {}".format(r) 
@@ -909,3 +910,30 @@ def prg_to_LCG_stack(prg,num_lcgs,operator_seq,mod_scale_range = [2+1/15,5-1/17]
         operator = operator_seq[(i -1) % len(operator_seq)] 
         P = merge_two_prgs(P,lcg_seq[i],operator)
     return P   
+
+"""
+produces a new PRNG that is comprised of `prg1` and `prg2`. 
+Another PRNG `prg3` is created through the merging of copies 
+of `prg1` and `prg2`. 
+
+For every output, if `prg3` outputs a decimal that falls below 
+`pr`,  `prg1` is called. Otherwise, `prg2` is called.
+
+NOTE: `deepcopy` operation on `prg1` and `prg2` not guaranteed to 
+      produce copies of generators. 
+"""
+def prg_pair_to_pr_bi_prg(prg1,prg2,pr,merge_op=add,is_simultaneous_output:bool=True): 
+    assert 0. <= pr <= 1. 
+    assert type(is_simultaneous_output) == bool 
+
+    prg3 = merge_two_prgs(deepcopy(prg1),deepcopy(prg2),merge_op) 
+
+    def f(): 
+        q = prg_decimal(prg3,[0.,1.])
+        if q < pr:
+            if is_simultaneous_output: prg2() 
+            return prg1() 
+
+        if is_simultaneous_output: prg1() 
+        return prg2() 
+    return f 

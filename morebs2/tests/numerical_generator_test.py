@@ -2,6 +2,8 @@ from morebs2 import numerical_generator
 import numpy as np
 from collections import OrderedDict,defaultdict
 from math import ceil 
+from copy import deepcopy
+from operator import add 
 import unittest
 
 '''
@@ -336,6 +338,106 @@ class TestNumericalGeneratorClass(unittest.TestCase):
         q2 = numerical_generator.prg_safe_uniform_partition_sequence(S,psize2,prg)
         L = [len(q) for q in q2] 
         assert L == [2, 8, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+
+    def test__prg_pair_to_pr_bi_prg__case_1(self): 
+
+        prg1 = numerical_generator.prg__LCG(735.52,-25.3,352.352,14353.3)
+        prg2 = numerical_generator.prg__LCG(687.52,-52.53,372.11,24357.3)
+
+        # subcase: prg outputs identical values to `prg1` 
+        pr = 1.0 
+        prg3 = numerical_generator.prg_pair_to_pr_bi_prg(\
+            deepcopy(prg1),deepcopy(prg2),pr,merge_op=add)
+
+        q0,q1 = [],[]
+        for _ in range(100): 
+            x0 = round(prg1(),5)
+            x1 = round(prg3(),5)
+
+            q0.append(x0)
+            q1.append(x1) 
+        assert q0 == q1 
+
+        # subcase: prg outputs identical values to `prg2` 
+        pr2 = 0.0 
+        prg4 = numerical_generator.prg_pair_to_pr_bi_prg(\
+            deepcopy(prg1),deepcopy(prg2),pr2,merge_op=add)
+
+        r0,r1 = [],[]
+        for _ in range(100): 
+            x0 = round(prg2(),5)
+            x1 = round(prg4(),5)
+
+            r0.append(x0)
+            r1.append(x1) 
+        assert r0 == r1 
+
+    def test__prg_pair_to_pr_bi_prg__case_2(self): 
+
+        prg1 = numerical_generator.prg__LCG(735.52,-25.3,352.352,14353.3)
+        prg2 = numerical_generator.prg__LCG(687.52,-52.53,372.11,24357.3)
+
+        # subcase: is_simultaneous_output = True 
+        pr3 = 0.5 
+        prg5 = numerical_generator.prg_pair_to_pr_bi_prg(\
+            deepcopy(prg1),deepcopy(prg2),pr3,merge_op=add,\
+            is_simultaneous_output=True)
+
+        s0,s1,s2 = [],[],[] 
+        for _ in range(100): 
+            x0 = round(prg1(),5)
+            x1 = round(prg2(),5) 
+            x2 = round(prg5(),5)
+
+            s0.append(x0)
+            s1.append(x1) 
+            s2.append(x2) 
+
+        c = defaultdict(int) 
+        for i in range(100): 
+            if s2[i] == s0[i]: 
+                c[0] += 1 
+            elif s2[i] == s1[i]: 
+                c[1] += 1 
+            else: 
+                continue 
+                c[1] += 1 
+        assert c == defaultdict(int, {0: 35, 1: 65}), "got {}".format(c) 
+
+        # subcase 2:  is_simultaneous_output = False 
+        prg6 = numerical_generator.prg_pair_to_pr_bi_prg(\
+            deepcopy(prg1),deepcopy(prg2),pr3,merge_op=add,\
+            is_simultaneous_output=False)
+
+        s0,s1,s2 = [],[],[] 
+        for _ in range(100): 
+            x0 = round(prg1(),5)
+            x1 = round(prg2(),5) 
+            x2 = round(prg6(),5)
+
+            s0.append(x0)
+            s1.append(x1) 
+            s2.append(x2) 
+
+        c = defaultdict(int) 
+        c2 = defaultdict(int)
+        for i in range(100): 
+            if s2[i] == s0[i]: 
+                c[0] += 1 
+            elif s2[i] == s1[i]: 
+                c[1] += 1 
+            else: 
+                pass 
+
+            if s2[i] in s0: 
+                c2[0] += 1 
+            elif s2[i] in s1: 
+                c2[1] += 1 
+            else: 
+                pass 
+            
+        assert c == defaultdict(int, {1: 7}), "got {}".format(c) 
+        assert c2 == defaultdict(int, {0: 29, 1: 71}), "got {}".format(c2) 
 
 if __name__ == '__main__':
     unittest.main()

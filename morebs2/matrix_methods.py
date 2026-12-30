@@ -967,6 +967,12 @@ def point_on_bounds_by_ratio_vector(b,rv):
     x = rv * (b[:,1] - b[:,0])
     return b[:,0] + x
 
+def point_on_range_by_ratio(b,r): 
+    b_ = np.array([b])
+    r_ = np.array([r])
+
+    return point_on_bounds_by_ratio_vector(b_,r_)[0] 
+
 def point_on_improper_bounds_by_ratio_vector(parentBounds,bounds,rv,roundDepth = 5):
 
     if is_proper_bounds_vector(bounds):
