@@ -649,8 +649,9 @@ def floorceil_to_n_places(f, mode, places = 5):
     for i in range(places):
         ten = 10 ** (-(i + 1))
         newD = d % ten 
-        if d - newD > 0: 
-            q += (d - newD) 
+        q2 = d - newD
+        if q2 > 0: 
+            q += q2 
         if q2 > 0: lastDelta = ten
         d = newD
     o = w + q
