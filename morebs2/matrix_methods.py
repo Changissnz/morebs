@@ -648,14 +648,16 @@ def floorceil_to_n_places(f, mode, places = 5):
     lastDelta = 0.0
     for i in range(places):
         ten = 10 ** (-(i + 1))
-        newD = d % ten
-        q += (d - newD)
-        if (d - newD) > 0: lastDelta = ten
+        newD = d % ten 
+        if d - newD > 0: 
+            q += (d - newD) 
+        if q2 > 0: lastDelta = ten
         d = newD
     o = w + q
     if mode == "f": return o
     if f - o > 0:
         return o + lastDelta
+    return o 
 
 ################################## END: cast functions
 
