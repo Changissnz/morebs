@@ -5,7 +5,7 @@ with open('README.md') as f:
 
 setup(
     name='morebs2',
-    version='0.1.123',
+    version='0.1.124',
     description='data structures to aid in numerical data generation and clustering',
     long_description=readme,
     author='Richard Pham',

@@ -166,6 +166,51 @@ class TestSearchSpaceIteratorClass(unittest.TestCase):
         assert stat, "invalid bounds for SSI 7"
         return
 
+    #----------------------------------------------------------------
+
+    def test__SearchSpaceIterator__next_point_from_point__case_1(self): 
+        bounds = np.zeros((5,2))
+        bounds[:,0] = -10 
+        bounds[:,1] = 10 
+
+        start_point = np.array([-2] * 5) 
+        column_order = [i for i in range(5)] 
+        ssi_hop = 5 
+
+        '''
+        ssi = SearchSpaceIterator(bounds,start_point,column_order,\
+            ssi_hop,cycleOn = False,cycleIs = 0)
+        '''
+
+        q = search_space_iterator.SearchSpaceIterator.next_point_from_point(bounds,start_point,\
+            column_order,ssi_hop,cycleIs=0,direction = 1) 
+        assert np.all(q == np.array([ 2., -2., -2., -2., -2.]))
+
+        q2 = search_space_iterator.SearchSpaceIterator.next_point_from_point(bounds,start_point,\
+            column_order,ssi_hop,cycleIs=0,direction = -1) 
+        assert np.all(q2 == np.array([-6., -2., -2., -2., -2.]))
+
+        q3 = search_space_iterator.SearchSpaceIterator.next_point_from_point(bounds,q2,\
+            column_order,ssi_hop,cycleIs=0,direction = 1) 
+        assert np.all(q3 == start_point)
+
+        #--------------------------------------
+
+        ssi_hop = np.array([3,6,3,3,5])
+
+        q4 = search_space_iterator.SearchSpaceIterator.next_point_from_point(bounds,start_point,\
+            column_order,ssi_hop,cycleIs=0,direction = 1) 
+        assert np.all(q4 == np.array([4.66667,-2.,-2.,-2., -2.]))
+
+        q5 = search_space_iterator.SearchSpaceIterator.next_point_from_point(bounds,start_point,\
+            column_order,ssi_hop,cycleIs=0,direction = -1) 
+        assert np.all(q5 == np.array([-8.66667,-2.,-2.,-2.,-2.]))
+
+        q6 = search_space_iterator.SearchSpaceIterator.next_point_from_point(bounds,q5,\
+            column_order,ssi_hop,cycleIs=0,direction = 1) 
+        assert np.all(q6 == start_point)
+
+    #----------------------------------------------------------------
 
     def test__SkewedSearchSpaceIterator__case_1(self):
         sssi = SkewedSearchSpaceIterator_case_1()

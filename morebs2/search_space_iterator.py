@@ -332,6 +332,23 @@ class SearchSpaceIterator:
                     return None
         return p_
 
+    """
+    uses an instance of a <SearchSpaceIterator> to output the next point, from 
+    `ref_point`, given parameters such as `columnOrder and `SSIHop`.
+    """ 
+    @staticmethod
+    def next_point_from_point(bounds, ref_point, columnOrder, SSIHop,cycleIs=0,direction=1):
+        assert direction in {1,-1}
+
+        S = SearchSpaceIterator(bounds,ref_point,columnOrder,SSIHop,cycleOn = True, cycleIs = cycleIs)
+        next(S) 
+
+        if direction == 1:
+            return next(S) 
+        
+        S.columnOrder = S.columnOrder[::-1] 
+        return S.rev__next__() 
+
 """
 used for improper bounds
 """
