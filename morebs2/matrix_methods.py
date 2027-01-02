@@ -1030,13 +1030,34 @@ def vector_ratio_improper(parentBounds,bounds,point):
 
 def bounded_point_to_hop_counts(parentBound,bound,p,h):
     '''
-    maps each value of the point `p` relative to the bound to the number
+    maps each value of the point `p` relative to the bound to the number 
+    of hops. 
     '''
     r = vector_ratio_improper(parentBound,bound,p)
     r = np.array([r_ if not np.isnan(r_) else 1. for r_ in r])
     h_ = 1. / h
     q = np.array([int(round(r_ / h_)) for r_ in r]) 
     return q
+
+"""
+version of function<bounded_point_to_hop_counts> that works with 
+hop vectors instead of singletons.  
+"""
+def bounded_point_to_hopv_counts(parentBound,bound,p,hopvec): 
+    assert is_vector(hopvec) 
+    assert len(hopvec) == len(bound) == len(parentBound)
+    x = [] 
+
+    l = len(parentBound) 
+    for i in range(l): 
+        pb = np.array([parentBound[i]])
+        b = np.array([bound[i]])
+        p_ = np.array([p[i]])
+        h = hopvec[i] 
+
+        x2 = bounded_point_to_hop_counts(pb,b,p_,h)[0] 
+        x.append(x2) 
+    return np.array(x) 
 
 def refit_points_for_new_bounds(points,oldBounds,newBounds):
     q = []

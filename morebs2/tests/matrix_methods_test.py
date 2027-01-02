@@ -65,5 +65,24 @@ class TestStrConversionFunctions(unittest.TestCase):
         assert W3_1 == [456.0, 523.0, 390.0, 4621.0]
         for x in W3_1: assert type(x) == float 
 
+class TestMatrixMethodsOtherFunctions(unittest.TestCase):
+
+    def test__bounded_point_to_hopv_counts__case_1(self): 
+
+        bounds = np.array([[-10.,10.],\
+            [-10.,10.],\
+            [-10.,10.],\
+            [-10.,10.],\
+            [-10.,10.]])
+        ssi_hop = np.array([3, 6, 3, 3, 5])
+
+        q = np.array([ 4.66667, -2.     , -2.     , -2.     , -2.     ])
+        q2 = np.array([-8.66667, -2.     , -2.     , -2.     , -2.     ])
+        q3 = np.array([-2., -2., -2., -2., -2.])
+
+        x0 = bounded_point_to_hopv_counts(bounds,bounds,q,ssi_hop) 
+        x1 = bounded_point_to_hopv_counts(bounds,bounds,q2,ssi_hop) 
+        x2 = bounded_point_to_hopv_counts(bounds,bounds,q3,ssi_hop) 
+
 if __name__ == '__main__':
     unittest.main()
