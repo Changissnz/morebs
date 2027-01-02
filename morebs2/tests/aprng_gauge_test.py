@@ -167,6 +167,60 @@ class TestAPRNGGaugeMethods(unittest.TestCase):
         assert nxx6 == [(45, 65), (75, 91)]
         assert nxx7 == [(75, 91), None]
 
+    def test__to_noncontiguous_bounds__case_1(self):
+        BS1 = np.array([[2.,-2.,2.,-2.,-2.],[2,2,2,2,2]]).T
+        BS2 = np.array([[2.,-10.,-2.,-2.,-2.],[6.,6.,2.,-2.,-2.]]).T 
+
+        BS3 = np.array([[6.,2.,6.,-2.,-2.],[6.,6.,10.,-2.,-2.]]).T
+        BS4 = np.array([[-2.,-10.,-10.,-2.,-2.],[-2.,-2.,-6.,-2.,-2.]]).T 
+
+        BB = [BS4,BS2,BS1,BS3]
+        C = aprng_gauge.to_noncontiguous_bounds(BB)
+
+        C2 = [np.array([[ -2.,  -2.],
+            [-10.,  -2.],
+            [-10.,  -6.],
+            [ -2.,  -2.],
+            [ -2.,  -2.]]),\
+            np.array([[2.,6.],\
+            [-10.,   6.],\
+            [ -2.,   2.],\
+            [ -2.,   2.],\
+            [ -2.,   2.]]),\
+            np.array([[ 6.,  6.],\
+            [ 2.,  6.],\
+            [ 6., 10.],\
+            [-2., -2.],\
+            [-2., -2.]])]
+
+        for c,c2 in zip(C,C2):
+            assert np.all(c == c2) 
+
+    def test__to_noncontiguous_bounds__case_2(self):
+        BS1 = np.array([[-2.,-2.,-2.,-2.,-2.],[2,2,2,2,2]]).T
+        BS2 = np.array([[1,1,1,1,1],[1.5,1.5,1.5,1.5,1.5]]).T 
+
+        BS3 = np.array([[2.5,2.5,2.5,2.5,2.5],[3.5,3.5,3.5,3.5,3.5]]).T
+        BS4 = np.array([[2.7,2.6,2.7,2.6,2.7],[4,4.3,4,4.3,4]]).T 
+
+        BB = [BS4,BS2,BS1,BS3]
+
+        C = aprng_gauge.to_noncontiguous_bounds(BB)
+
+        C2 = [np.array([[2.5,4.],\
+            [2.5, 4.3],\
+            [2.5, 4. ],\
+            [2.5, 4.3],\
+            [2.5, 4. ]]),\
+            np.array([[-2.,2.],\
+            [-2.,2.],\
+            [-2.,2.],\
+            [-2.,2.],\
+            [-2.,2.]])]
+
+        for c,c2 in zip(C,C2):
+            assert np.all(c == c2) 
+
     def test__index_based_weighted_distance(self): 
         p = 100 
         V = np.array([1,2,40,90]) 

@@ -160,6 +160,37 @@ def to_noncontiguous_ranges(rangez,is_sorted=False):
     return rangez
 
 """
+produces a vector of bounds vector, given `bounds_vector`, 
+that is the minimum number of bounds that cover all bounds 
+of `bounds_vector`. 
+"""
+def to_noncontiguous_bounds(bounds_vector): 
+    s = set() 
+    for x in bounds_vector:
+        assert is_bounds_vector(x), "got {}".format(x)  
+        s |= {x.shape} 
+    assert len(s) == 1 
+
+    bounds_vector_ = [] 
+    while len(bounds_vector) > 0: 
+        x = bounds_vector.pop(0) 
+        
+        i = 0 
+        while i < len(bounds_vector): 
+            y = bounds_vector[i]
+            q = merge_intersecting_bounds(x,y)
+
+            if type(q) == type(None): 
+                i += 1 
+                continue 
+            
+            bounds_vector.pop(i) 
+            x = deepcopy(q) 
+
+        bounds_vector_.append(x) 
+    return bounds_vector_ 
+
+"""
 extension of the method<matrix_methods.complement_of_range_in_range> 
 """
 def complement_of_noncontiguous_ranges(rangez,rv): 

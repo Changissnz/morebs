@@ -776,7 +776,7 @@ euclidean_point_distance = lambda p1, p2: np.sqrt(np.sum((p1 - p2)**2))
 
 '''
 '''
-def intersection_of_bounds(b1,b2):
+def intersection_of_bounds(b1,b2,include_boundary:bool=False):
     # check for each column
     assert is_2dmatrix(b1) and is_2dmatrix(b2),"invalid bounds {}\n\n\t{}".format(b1,b2)
     assert b1.shape == b2.shape, "must have equal shape"
@@ -787,6 +787,8 @@ def intersection_of_bounds(b1,b2):
         q1,q2 = b1[i],b2[i]
         start,end,dist = largest_subrange_of_coincidence_between_ranges(q1,q2,5)
         if dist != 0:
+            bx.append([start,end])
+        elif include_boundary and type(start) != type(None): 
             bx.append([start,end])
         else:
             return None
@@ -804,6 +806,30 @@ def bounds_is_subbounds(b1,b2):
     for i in range(b1.shape[0]):
         if not x(i): return False
     return True
+
+"""
+outputs a bound vector `b`, the minimum bound that contains 
+both `b1` and `b2` if `b1` and `b2` intersect. 
+"""
+def merge_intersecting_bounds(b1,b2): 
+    if bounds_is_subbounds(b1,b2): 
+        return b1 
+    if bounds_is_subbounds(b2,b1):
+        return b2 
+    
+    x = intersection_of_bounds(b1,b2,include_boundary=True)
+    if type(x) == type(None): 
+        return None
+
+    l = b1.shape[0]
+    b3 = np.zeros((l,2)) 
+
+    for i in range(l): 
+        m0 = min([b1[i,0],b2[i,0]]) 
+        m1 = max([b1[i,1],b2[i,1]])
+        b3[i] = [m0,m1] 
+    return b3 
+
 
 """
 Calculates a subbound of bound `b` w/ start equal to the start of `b`,
