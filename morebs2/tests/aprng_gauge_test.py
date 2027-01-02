@@ -110,6 +110,17 @@ class TestAPRNGGaugeMethods(unittest.TestCase):
         tnr = aprng_gauge.to_noncontiguous_ranges(ranges)
         assert tnr == [[0, 1.5], [1.6, 2.3]]
 
+    def test__to_noncontiguous_ranges__case_2(self):
+        rangez = [(-10,0),(-8,-7.5)]
+        r = aprng_gauge.to_noncontiguous_ranges(rangez,is_sorted=False)
+        assert r == [[np.float64(-10.0), np.float64(0.0)]]
+
+        rangez2 = [(-10,0),(-8,-7.5),(-1,5),(6,7),(8,10)] 
+        r2 = aprng_gauge.to_noncontiguous_ranges(rangez2,is_sorted=False)
+
+        assert r2 == [[np.float64(-10.0), np.float64(5.0)],\
+            [np.float64(6.0), np.float64(7.0)], [np.float64(8.0), np.float64(10.0)]]
+
     def test__complement_of_noncontiguous_ranges(self): 
         rangez = [(0,20),(30,42),(45,65),(75,91)]
         rv1 = (0,100)

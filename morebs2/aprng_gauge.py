@@ -128,9 +128,19 @@ similarity to original `rangez`.
 def to_noncontiguous_ranges(rangez,is_sorted=False):
     if not is_sorted:
         rangez = sorted(rangez,key=lambda x: x[0])
-
         P = PointSorter(np.array(rangez))
-        rangez = list(P.newData)
+        rangez = [list(x) for x in P.newData]
+
+    # check for any ranges in ranges first 
+    i = 1 
+    while i < len(rangez): 
+        r1 = rangez[i-1]
+        r2 = rangez[i]
+
+        if r1[0] <= r2[0] <= r2[1] <= r1[1]: 
+            rangez.pop(i)
+            continue 
+        i += 1 
     
     i = 0
     while i < len(rangez) - 1:
